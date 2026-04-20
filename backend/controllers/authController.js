@@ -7,16 +7,19 @@ const generateToken = (id) => {
   });
 };
 
-exports.login = async (req, res, next) => {
+exports.register = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const { name, email, password, shopName } = req.body;
 
-    const user = await User.findOne({ email });
-    if (!user || !(await user.matchPassword(password))) {
-      return res.status(401).json({ message: 'Invalid credentials' });
+    const userExists = await User.findOne({ email });
+    if (userExists) {
+      return res.status(400).json({ success: false, message: 'User already exists' });
     }
 
-    res.json({
+    const user = await User.create({ name, email, password, shopName });
+
+    res.status(201).json({
+      success: true,
       token: generateToken(user._id),
       user: {
         id: user._id,
@@ -24,6 +27,41 @@ exports.login = async (req, res, next) => {
         email: user.email,
         shopName: user.shopName
       }
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.login = async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+
+    const user = await User.findOne({ email });
+    if (!user || !(await user.matchPassword(password))) {
+      return res.status(401).json({ success: false, message: 'Invalid credentials' });
+    }
+
+    res.json({
+      success: true,
+      token: generateToken(user._id),
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        shopName: user.shopName
+      }
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.getMe = async (req, res, next) => {
+  try {
+    res.json({
+      success: true,
+      user: req.user
     });
   } catch (err) {
     next(err);

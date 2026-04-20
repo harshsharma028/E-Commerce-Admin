@@ -5,7 +5,7 @@ exports.createProduct = async (req, res, next) => {
   try {
     const { name, category, price, stock, description } = req.body;
     const product = await Product.create({ name, category, price, stock, description });
-    res.status(201).json(product);
+    res.status(201).json({ success: true, data: product });
   } catch (err) {
     next(err);
   }
@@ -23,23 +23,37 @@ exports.getProducts = async (req, res, next) => {
       ]
     };
 
-    const [field, order] = sort.split('_'); // e.g. price_asc
+    const [field, order] = sort.split('_');
     const sortObj = {};
-    sortObj[field] = order === 'asc' ? 1 : -1;
+    sortObj[field || 'createdAt'] = order === 'asc' ? 1 : -1;
 
     const products = await Product.find(query)
       .sort(sortObj)
-      .skip((page - 1) * limit)
+      .skip((Number(page) - 1) * Number(limit))
       .limit(Number(limit));
 
     const total = await Product.countDocuments(query);
 
     res.json({
+      success: true,
       data: products,
       total,
       page: Number(page),
-      pages: Math.ceil(total / limit)
+      pages: Math.ceil(total / Number(limit))
     });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// GET /products/:id
+exports.getProductById = async (req, res, next) => {
+  try {
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({ success: false, message: 'Product not found' });
+    }
+    res.json({ success: true, data: product });
   } catch (err) {
     next(err);
   }
@@ -49,9 +63,13 @@ exports.getProducts = async (req, res, next) => {
 exports.updateProduct = async (req, res, next) => {
   try {
     const updated = await Product.findByIdAndUpdate(req.params.id, req.body, {
-      new: true
+      new: true,
+      runValidators: true
     });
-    res.json(updated);
+    if (!updated) {
+      return res.status(404).json({ success: false, message: 'Product not found' });
+    }
+    res.json({ success: true, data: updated });
   } catch (err) {
     next(err);
   }
@@ -60,8 +78,11 @@ exports.updateProduct = async (req, res, next) => {
 // DELETE /products/:id
 exports.deleteProduct = async (req, res, next) => {
   try {
-    await Product.findByIdAndDelete(req.params.id);
-    res.json({ message: 'Product deleted' });
+    const product = await Product.findByIdAndDelete(req.params.id);
+    if (!product) {
+      return res.status(404).json({ success: false, message: 'Product not found' });
+    }
+    res.json({ success: true, message: 'Product deleted' });
   } catch (err) {
     next(err);
   }

@@ -60,4 +60,11 @@ const orders = {
     getAll: () => apiRequest('/orders', 'GET'),
     getOne: (id) => apiRequest(`/orders/${id}`, 'GET'),
     updateStatus: (id, status) => apiRequest(`/orders/${id}/status`, 'PUT', { status }),
+    create: (data) => apiRequest('/orders', 'POST', data),
+};
+
+const admin = {
+    getShops: () => apiRequest('/admin/shops', 'GET'),
+    createShop: (data) => apiRequest('/admin/shops', 'POST', data),
+    toggleUserStatus: (id, isActive) => apiRequest(`/admin/users/${id}/status`, 'PUT', { isActive }),
 };

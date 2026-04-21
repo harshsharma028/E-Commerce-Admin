@@ -6,7 +6,13 @@ const userSchema = new mongoose.Schema(
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
-    shopName: { type: String, default: 'My Simple Shop' }
+    shopName: { type: String, default: 'My Simple Shop' },
+    role: {
+      type: String,
+      enum: ['admin', 'shop_owner', 'user'],
+      default: 'user'
+    },
+    isActive: { type: Boolean, default: true }
   },
   { timestamps: true }
 );

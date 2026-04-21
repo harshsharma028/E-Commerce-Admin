@@ -25,7 +25,8 @@ exports.register = async (req, res, next) => {
         id: user._id,
         name: user.name,
         email: user.email,
-        shopName: user.shopName
+        shopName: user.shopName,
+        role: user.role
       }
     });
   } catch (err) {
@@ -42,6 +43,10 @@ exports.login = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'Invalid credentials' });
     }
 
+    if (!user.isActive) {
+      return res.status(403).json({ success: false, message: 'Account is deactivated' });
+    }
+
     res.json({
       success: true,
       token: generateToken(user._id),
@@ -49,7 +54,8 @@ exports.login = async (req, res, next) => {
         id: user._id,
         name: user.name,
         email: user.email,
-        shopName: user.shopName
+        shopName: user.shopName,
+        role: user.role
       }
     });
   } catch (err) {

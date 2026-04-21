@@ -14,7 +14,9 @@ const orderSchema = new mongoose.Schema(
       enum: ['Pending', 'Shipped', 'Delivered'],
       default: 'Pending'
     },
-    customerName: { type: String, required: true }
+    customerName: { type: String, required: true },
+    shop: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }
   },
   { timestamps: true }
 );

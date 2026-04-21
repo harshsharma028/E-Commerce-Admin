@@ -21,6 +21,7 @@ if (process.env.NODE_ENV === 'development') {
 app.use('/auth', require('./routes/authRoutes'));
 app.use('/products', require('./routes/productRoutes'));
 app.use('/orders', require('./routes/orderRoutes'));
+app.use('/admin', require('./routes/adminRoutes'));
 
 // global error handler
 app.use(errorMiddleware);

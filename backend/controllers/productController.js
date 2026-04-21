@@ -4,7 +4,14 @@ const Product = require('../models/Product');
 exports.createProduct = async (req, res, next) => {
   try {
     const { name, category, price, stock, description } = req.body;
-    const product = await Product.create({ name, category, price, stock, description });
+    const product = await Product.create({ 
+      name, 
+      category, 
+      price, 
+      stock, 
+      description,
+      shop: req.user.id 
+    });
     res.status(201).json({ success: true, data: product });
   } catch (err) {
     next(err);
@@ -23,11 +30,17 @@ exports.getProducts = async (req, res, next) => {
       ]
     };
 
+    // If shop_owner, only show their products
+    if (req.user && req.user.role === 'shop_owner') {
+      query.shop = req.user.id;
+    }
+
     const [field, order] = sort.split('_');
     const sortObj = {};
     sortObj[field || 'createdAt'] = order === 'asc' ? 1 : -1;
 
     const products = await Product.find(query)
+      .populate('shop', 'name shopName')
       .sort(sortObj)
       .skip((Number(page) - 1) * Number(limit))
       .limit(Number(limit));

@@ -20,6 +20,10 @@ const authMiddleware = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'Not authorized, user not found' });
     }
 
+    if (!req.user.isActive) {
+      return res.status(403).json({ success: false, message: 'Account is deactivated' });
+    }
+
     next();
   } catch (error) {
     return res.status(401).json({ success: false, message: 'Not authorized, token failed' });
